@@ -21,7 +21,6 @@ function buildSurvey() {
   form.setDescription(
     'This survey is anonymous. It does not collect your name or email, and you do not ' +
     'need to sign in. It takes about 3 minutes.\n\n' +
-    'Your answers shape the last two classes and the next version of this course.\n\n' +
     'Extra credit: the page after you submit shows a code word. Enter it in the ' +
     '"Mid-Course Survey (extra credit)" assignment on Canvas by Mon, Nov 30, 11:59 PM ' +
     'for 5 points.'
