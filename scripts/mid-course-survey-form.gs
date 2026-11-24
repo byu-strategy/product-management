@@ -32,8 +32,8 @@ function buildSurvey() {
   form.setProgressBar(false);
   try { form.setRequireLogin(false); } catch (e) { /* only exists on Workspace accounts */ }
   form.setConfirmationMessage(
-    'Thank you. Your code word is ' + CODE_WORD + '. Enter it in the ' +
-    '"Mid-Course Survey (extra credit)" assignment on Canvas by Mon, Nov 30, 11:59 PM.'
+    'Thank you. Your code word is ' + CODE_WORD + '. Enter it here for 5 points of extra credit, ' +
+    'by Mon, Nov 30, 11:59 PM: https://byu.instructure.com/courses/36977/assignments/1532897'
   );
 
   // 1
