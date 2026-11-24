@@ -13,7 +13,7 @@
  * enter it in the Canvas extra credit assignment.
  */
 
-var CODE_WORD = 'BEACHHEAD';
+var CODE_WORD = 'COUGARS';
 
 function buildSurvey() {
   var form = FormApp.create('MSB 341 Mid-Course Feedback Survey (Fall 2026)');
