@@ -739,6 +739,53 @@ Two drills.
    for overlaps and gaps, then decide yourself whether it is right.
 :::
 
+## Discovery Is a Build {#discovery-build}
+
+**The model:** discovery runs like building a construction set. Lay out the pieces, sort them,
+choose the model you think they make, build it one bag at a time, and go get the pieces you find
+missing. You are done when you can state the answer and every part of it is supported.
+
+The construction set is a teaching analogy for a loop you have already met in this chapter:
+gather facts, structure them, form a first answer, test it, and gather again. Consultants run the
+same loop and call it structured problem solving (Management Consulting, chapter 5, section 1.4,
+*Run the whole loop on day one*). The set makes the loop visible, so a team can say which phase it
+is in.
+
+<!-- TODO: add seven photos of one construction set, one per phase (images/discovery-build-1.jpg to -7.jpg). -->
+
+| Phase | What you do | What you produce | Done when |
+|:------|:------------|:-----------------|:----------|
+| 1. Lay out the pieces | Gather facts from interviews, data, and the current habit, without drawing conclusions | A fact log | You have enough to sort, which is not all of them |
+| 2. Sort the pieces | Group the facts into MECE categories, an issue tree | An issue tree with each fact placed on one branch | Every fact sits on one branch, and empty branches are visible |
+| 3. Choose the picture on the box | Write a day-1 answer: one sentence and the three reasons behind it | The day-1 answer, and a ghost deck of action titles | You can say the answer in one sentence |
+| 4. Build one bag at a time | Test each reason against the facts | Each reason marked supported, unsure, or contradicted | Every reason has a mark |
+| 5. Find the missing pieces | Rank the unsure reasons by impact and uncertainty, and plan how to check the top one | A ranked list of open questions, and the next interviews or tests | The top question has a test planned; return to phase 1 |
+| 6. Finish the model | Confirm the answer holds and each reason is supported | The answer, stated as an assertion, with its reasons | Someone who reads only the titles would agree |
+| 7. Leave the extra pieces in the box | Cut the facts that do not support a reason | The deck or demo, with an appendix for backup | Every slide supports the answer |
+
+Phases 1 to 5 repeat. A sprint usually runs the loop more than once, and each pass adds facts and
+either confirms the answer, sharpens it, or changes it.
+
+**Where the analogy breaks.** A boxed set comes with a fixed picture and exactly the right
+pieces. Discovery has neither. Your picture in phase 3 is a guess, some pieces are missing until
+you go and get them, and some pieces on the table belong to no model at all. A set that builds
+three different models from the same pieces (a "3-in-1" set) shows the first point: the same facts
+can support different answers, choosing one is a hypothesis, and switching to another model when
+the pieces do not fit is a normal result of discovery.
+
+**Use it as a status question.** "Where are we on the build?" has a short, comparable answer: the
+phase number and the top missing piece. For example: "Phase 4. The second reason is unsure; we
+need three more interviews with club treasurers."
+
+::: {.callout-tip title="Try it"}
+For your current sprint:
+
+1. Name your phase, 1 to 7.
+2. Write your day-1 answer in one sentence, with three reasons.
+3. Mark each reason supported, unsure, or contradicted.
+4. Name the one missing piece that would most change your answer, and the test that will find it.
+:::
+
 ## The Four Risks and the Riskiest Assumption
 
 **The model:** every product idea can fail in four ways: they don't want it, they can't use it,
