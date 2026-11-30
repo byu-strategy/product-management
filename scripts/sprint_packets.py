@@ -531,6 +531,14 @@ def build(student, sub, plan_sub, cfg, due):
         # policy is applied separately). Plan, review, README and every file are read as of then.
         at = sub.get("submitted_at")
         cutoff = max(due, local(at)) if at else due
+        # Scott can extend one student's window in sprint-N/special-windows.json ("window_end"), e.g. to
+        # read a review committed after the Canvas submission (2026-11-24: eaglety, rmurray9, jeppsb15).
+        # Canvas still applies the late policy.
+        _sw = cfg["out"] / "special-windows.json"
+        _we = (json.loads(_sw.read_text()) if _sw.exists() else {}).get(net_id, {}).get("window_end")
+        if _we:
+            _we = dt.datetime.fromisoformat(_we)
+            cutoff = max(cutoff, _we if _we.tzinfo else _we.replace(tzinfo=TZ))
 
         def as_of(path, hist=None, in_repo=None):
             in_repo = in_repo or repo
