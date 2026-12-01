@@ -1,11 +1,11 @@
 ---
-title: "AI Services Compared: Microsoft, OpenAI, Anthropic, and Google"
+title: "AI Surfaces Compared: Microsoft, OpenAI, Anthropic, and Google"
 ---
 
 ::: {.callout-note}
 ## What this appendix is
 
-Microsoft, OpenAI, Anthropic, and Google each sell a family of AI products, and the families line up. Each company has a chat assistant, a way to make a simple custom assistant, an agent builder, a developer platform, and a coding agent. The names differ, and they change often. This appendix lines the four families up by what each product is for, ordered from the simplest to the most technical, so that what you know about one company's tools carries over to the others.
+Microsoft, OpenAI, Anthropic, and Google each offer a family of AI surfaces, the products you work with AI through, and the families line up. Each company has a chat assistant, a way to make a simple custom assistant, an agent builder, a developer platform, and a coding agent. The names differ, and they change often. This appendix lines the four families up by what each product is for, ordered from the simplest to the most technical, so that what you know about one company's tools carries over to the others.
 
 The coding agents in row 8 get a full comparison in [Claude Code and Other Coding Agents](A2-coding-agents-compared.qmd). This page covers everything else.
 
