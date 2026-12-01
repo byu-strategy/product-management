@@ -226,211 +226,247 @@ def main():
 
     for st in students.values():
         st["disputes"].sort(key=lambda d: (-d["sprint"], d["ded"].get("ded_key", "")))
-        st["at_stake"] = sum(float(d["ded"].get("points") or 0) for d in st["disputes"] if d["open"])
-        st["restore"] = sum(d["tri"].get("restore", 0) for d in st["disputes"] if d["open"])
-        st["scott"] = sum(1 for d in st["disputes"] if d["open"] and d["tri"].get("kind") == "scott")
         st["msgs"] = sorted(msgs.get(st["net_id"], []), key=lambda m: str(m["at"]))
     others = {nid: sorted(v, key=lambda m: str(m["at"])) for nid, v in msgs.items() if nid not in students}
 
-    OUT.write_text(render(students, others, roster, a.sprints))
+    entries = []
+    for st in students.values():
+        for n in sorted({d["sprint"] for d in st["disputes"]}, reverse=True):
+            ds = [d for d in st["disputes"] if d["sprint"] == n]
+            f = inject(st, n, ds)
+            if f:
+                op = [d for d in ds if d["open"]]
+                entries.append({"id": f"{st['net_id']}-{n}", "src": str(f.relative_to(G)), "name": st["name"], "net_id": st["net_id"],
+                                "sprint": n, "open": len(op), "pts": sum(float(d["ded"].get("points") or 0) for d in op),
+                                "restore": sum(d["tri"].get("restore", 0) for d in op),
+                                "scott": sum(1 for d in op if d["tri"].get("kind") == "scott"),
+                                "msgs": len(st["msgs"]), "score": st["sprints"][n].get("final")})
+    if others:
+        (G / "disputes-other-messages.html").write_text(others_page(others, roster))
+        (G / "disputes-other-messages.html").chmod(0o600)
+    OUT.write_text(shell(entries, bool(others), a.sprints))
     OUT.chmod(0o600)
-    n_open = sum(1 for s in students.values() for d in s["disputes"] if d["open"])
-    print(f"{n_open} open disputes from {len(students)} students; {len(others)} other students wrote in")
+    n_open = sum(x["open"] for x in entries)
+    print(f"{n_open} open disputes, {len(entries)} student-sprints; {len(others)} other students wrote in")
     print(OUT)
 
 
 KIND_LABEL = {"restore": "Restore", "keep": "Keep", "scott": "Your call", "none": "Not triaged"}
 
+# Injected into a copy of the student's report: a dispute shown as the student submitted it, then Scott's note.
+CSS = """<style id=dispute-mirror>
+.dsent{margin:10px 0 2px 48px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#F5F7FA}
+.dsent .dfl{margin-top:8px}.dsent .dfl:first-child{margin-top:0}
+.dsent .dans{white-space:pre-wrap;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:2px 0 0}
+.dsent .dnone{color:var(--mute);font-size:13px}
+.dsent .devimg{max-width:100%;max-height:240px;border:1px solid var(--line);border-radius:6px;margin:6px 6px 0 0}
+.dsent .dok{margin:10px 0 0;font-size:13px;color:#44693D}
+.dsent .dwhen{font-size:12px;color:var(--mute);float:right}
+.tnote{margin:8px 0 0 48px}
+.tnote summary{cursor:pointer;font-weight:600;color:#7a5a00}
+.tnote .trec{font-weight:700}.tnote .trec.restore{color:#2f6b2a}.tnote .trec.scott{color:#9a5b00}.tnote .trec.keep{color:#4a5262}
+.tnote .tfr{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.tnote .tfr a{flex:0 0 auto;font-size:11.5px;color:var(--mute);text-decoration:none;text-align:center}
+.tnote .tfr img{display:block;height:110px;border:1px solid var(--line);border-radius:4px}.tnote .tfr a.x img{border:2px solid #d28a00}
+.tnote .cmds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tnote .copy{font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid #CCCCCC;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--navy)}
+.tnote .copy.done{background:#e8f2e5;color:#2f6b2a;border-color:#2f6b2a}
+.mbar{max-width:var(--maxw,980px);margin:12px auto;padding:10px 14px;background:#fff8e1;border:1px solid #f0d98a;border-radius:8px;font-size:13.5px}
+.mbar .mw{font-size:12px;color:#7a5a00}.mbar .mt{white-space:pre-wrap;margin:2px 0 8px}
+body.hide-notes .tnote,body.hide-notes .mbar{display:none}
+</style>"""
 
-def render(students, others, roster, sprints):
-    order = sorted(students.values(), key=lambda s: (-s["scott"], -s["restore"], -s["at_stake"], s["name"] or ""))
-    rail, panels = [], []
-    for i, st in enumerate(order):
-        kinds = {d["tri"].get("kind", "none") for d in st["disputes"] if d["open"]}
-        sp = sorted({d["sprint"] for d in st["disputes"]})
-        rail.append(
-            f'<button class="ri" data-i="{i}" data-kinds="{" ".join(kinds)}" data-sprints="{" ".join(map(str, sp))}" '
-            f'data-q="{e((st["name"] or "") + " " + st["net_id"]).lower()}">'
-            f'<span class="rn">{e(st["name"])}</span><span class="rm">{e(st["net_id"])} · Sprint {", ".join(map(str, sp))}</span>'
-            f'<span class="rc"><span class="pill">{sum(1 for d in st["disputes"] if d["open"])} open · {st["at_stake"]:g} pts</span>'
-            + (f'<span class="pill restore">+{st["restore"]}</span>' if st["restore"] else "")
-            + (f'<span class="pill scott">{st["scott"]} your call</span>' if st["scott"] else "")
-            + (f'<span class="pill msg">{len(st["msgs"])} msg</span>' if st["msgs"] else "")
-            + "</span></button>")
-        panels.append(panel(st, i))
-    oth = ""
-    if others:
-        items = "".join(
-            f'<div class="card"><h3>{e(roster.get(nid, {}).get("name") or nid)} <span class="muted">{e(nid)}</span></h3>'
-            + "".join(f'<div class="msg"><div class="mw">{e(m["where"])} · {fmt_time(m["at"])}</div><div class="mt">{e(m["text"])}</div></div>' for m in v)
-            + "</div>" for nid, v in others.items())
-        oth = f'<section class="panel" data-i="others"><h2 class="ph">Messages from students with no open dispute</h2>{items}</section>'
-        rail.append(f'<button class="ri" data-i="others" data-kinds="msg" data-sprints="" data-q="messages">'
-                    f'<span class="rn">Other messages</span><span class="rm">{sum(len(v) for v in others.values())} from {len(others)} students</span></button>')
-    tot_open = sum(1 for s in students.values() for d in s["disputes"] if d["open"])
-    tot_pts = sum(s["at_stake"] for s in students.values())
-    tot_res = sum(s["restore"] for s in students.values())
-    tot_scott = sum(s["scott"] for s in students.values())
-    sprint_btns = "".join(f'<button class="f" data-sprint="{n}">Sprint {n}</button>' for n in sorted(sprints))
-    return PAGE.replace("%%RAIL%%", "\n".join(rail)).replace("%%PANELS%%", "\n".join(panels) + oth).replace(
-        "%%SUMMARY%%", f"{tot_open} open · {tot_pts:g} pts at stake · recommend +{tot_res} · {tot_scott} your call").replace(
-        "%%SPRINTS%%", sprint_btns).replace("%%BUILT%%", datetime.now().strftime("%a %b %-d, %-I:%M %p"))
+JS = """<script>
+document.querySelectorAll('.tnote .copy').forEach(b=>b.addEventListener('click',async()=>{const t=b.dataset.copy,l=b.textContent;
+ try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+ b.classList.add('done');b.textContent='Copied';setTimeout(()=>{b.classList.remove('done');b.textContent=l},1200)}));
+window.addEventListener('message',ev=>{if(ev.data&&ev.data.notes!==undefined)document.body.classList.toggle('hide-notes',!ev.data.notes)});
+addEventListener('load',()=>{const d=document.querySelector('.dsent');if(!d)return;let p=d.parentElement;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}
+ const t=document.getElementById('deds')||d;setTimeout(()=>t.scrollIntoView({block:'start'}),60)});
+</script>"""
 
 
-def panel(st, i):
-    head = (f'<header class="sh"><div><h2>{e(st["name"])}</h2><div class="muted">{e(st["net_id"])} · goes by {e(st["first"])}</div></div>'
-            f'<div class="sum">{sum(1 for d in st["disputes"] if d["open"])} open · {st["at_stake"]:g} pts at stake · recommend +{st["restore"]}'
-            + (f' · <b>{st["scott"]} your call</b>' if st["scott"] else "") + "</div></header>")
-    sp = ""
-    for n, s in sorted(st["sprints"].items(), reverse=True):
-        sc = s["scores"]
-        mx = {"shipped": 20, "review": 10, "demo": 10} if n < 6 else {"shipped": 50, "review": 20, "demo": 20}
-        g = s["grades"]
-        ov = " ".join(f'{k[9:]} override {g[k]}' for k in ("override_shipped", "override_review", "override_demo") if g.get(k))
-        sp += (f'<div class="sprint"><div class="sl">Sprint {n}</div>'
-               f'<div class="scores"><span>Output <b>{e(sc.get("shipped"))}</b>/{mx["shipped"]}</span><span>Review <b>{e(sc.get("review"))}</b>/{mx["review"]}</span>'
-               f'<span>Demo <b>{e(sc.get("demo"))}</b>/{mx["demo"]}</span><span>Posted <b>{e(s["final"])}</b>/40</span>'
-               + (f'<span class="muted">{e(ov)}</span>' if ov else "") + "</div>"
-               f'<div class="links">'
-               + (f'<a href="{e(s["loom"])}" target="_blank">Loom{" " + mmss(s["loom_len"]) if s.get("loom_len") else ""}</a>' if s["loom"] else '<span class="muted">no Loom</span>')
-               + (f' · <a href="{e(s["repo"])}" target="_blank">repo</a>' if s["repo"] else "")
-               + f' · <a href="file://{G}/sprint-{n}/feedback/{st["net_id"]}-scott.html" target="_blank">full report</a></div></div>')
-    msgs = ""
-    if st["msgs"]:
-        msgs = ('<section class="card"><h3>What they wrote</h3>' + "".join(
-            f'<div class="msg"><div class="mw">{e(m["where"])} · {fmt_time(m["at"])}</div><div class="mt">{e(m["text"])}</div></div>' for m in st["msgs"]) + "</section>")
-    cards = "".join(dispute_card(d, st) for d in st["disputes"])
-    return f'<section class="panel" data-i="{i}">{head}<div class="sprints">{sp}</div>{msgs}{cards}</section>'
+def ev_html(evidence):
+    out = ""
+    for x in evidence:
+        loc, name, mime = x.get("local") or "", x.get("name") or x.get("url") or x.get("kind") or "", x.get("mime") or ""
+        if loc and mime.startswith("image/"):
+            out += f'<a href="file://{e(loc)}" target=_blank><img class=devimg src="file://{e(loc)}" alt="{e(name)}"></a>'
+        elif loc:
+            out += f'<div><a href="file://{e(loc)}" target=_blank>{e(name)}</a></div>'
+        elif x.get("url"):
+            out += f'<div><a href="{e(x["url"])}" target=_blank rel=noopener>{e(x["url"])}</a></div>'
+        elif x.get("text"):
+            out += f'<div class=dans>{e(x["text"])}</div>'
+        else:
+            out += f'<div>{e(json.dumps(x)[:400])}</div>'
+    return out
 
 
-def dispute_card(d, st):
+def sent_block(d):
+    """The dispute as the student submitted it, in the report's own dispute-drawer layout."""
+    links = [x for x in d["evidence"] if x.get("kind") == "link" or (x.get("url") and not x.get("local"))]
+    notes = [x for x in d["evidence"] if x.get("kind") == "note"]
+    files = [x for x in d["evidence"] if x not in links and x not in notes]
+    return (f'<div class=dsent><span class=dwhen>Sent {fmt_time(d["created"])}</span>'
+            f'<div class=dfl>Why are you disputing this?</div><div class=dans>{e(d["why"])}</div>'
+            f'<div class=dfl>Evidence</div>'
+            + (f'<div class=dfs>Links</div>{ev_html(links)}' if links else "")
+            + (f'<div class=dfs>Anything else</div>{ev_html(notes)}' if notes else "")
+            + (f'<div class=dfs>Screenshots or PDFs</div>{ev_html(files)}' if files else "")
+            + ("" if d["evidence"] else '<div class=dnones><span class=dnone>None attached</span></div>')
+            + '<p class=dok>Dispute sent. Professor Murff reviews it and replies by email.</p></div>')
+
+
+def note_block(d, frames):
+    """Scott's layer: the grader's reason and passage, the triage, frames near the times named, the commands."""
     D, T = d["ded"], d["tri"]
     kind = T.get("kind", "none")
-    s = st["sprints"].get(d["sprint"], {})
-    cat = (D.get("category") or "").lower()
-    catkey = {"output": "shipped", "report and retro": "review", "review": "review", "demo": "demo"}.get(cat, cat)
-    ev = ""
-    for x in d["evidence"]:
-        loc = x.get("local") or ""
-        name = x.get("name") or x.get("url") or x.get("kind")
-        if loc and (x.get("mime") or "").startswith("image/"):
-            ev += f'<a href="file://{e(loc)}" target="_blank"><img class="evimg" src="file://{e(loc)}" alt="{e(name)}"></a>'
-        elif loc:
-            ev += f'<div><a href="file://{e(loc)}" target="_blank">{e(name)}</a> <span class="muted">{e(x.get("mime"))}</span></div>'
-        elif x.get("url"):
-            ev += f'<div><a href="{e(x["url"])}" target="_blank">{e(x["url"])}</a></div>'
-        else:
-            ev += f'<div>{e(json.dumps(x)[:300])}</div>'
-    ev = ev or '<span class="muted">No evidence attached</span>'
-    # frames: those near any time the deduction, excerpt ref or argument names; else all
+    rec = KIND_LABEL[kind] + (f' {T["restore"]}' if T.get("restore") else "") + (" (lean)" if T.get("lean") else "")
     text = " ".join(str(v) for v in (D.get("excerpt_ref"), D.get("reason"), d.get("why"), T.get("shows")))
     times = [int(m.group(1)) * 60 + int(m.group(2)) for m in re.finditer(r"\b(\d):(\d\d)\b", text)]
-    fr = s.get("frames") or []
-    if catkey == "demo" or times:
-        near = [f for f in fr if f["at"] is not None and (not times or any(abs(f["at"] - t) <= 20 for t in times))] or fr
-        strip = "".join(f'<a href="file://{e(f["src"])}" target="_blank" class="fr{" x" if f.get("extra") else ""}"><img src="file://{e(f["src"])}" loading="lazy">'
-                        f'<span>{mmss(f["at"]) if f["at"] is not None else ""}{" · re-pulled" if f.get("extra") else ""}</span></a>' for f in near)
-        frames = f'<details class="frames"{" open" if catkey == "demo" else ""}><summary>Loom frames ({len(near)})</summary><div class="strip">{strip}</div></details>'
-    else:
-        frames = ""
+    near = [f for f in frames if f["at"] is not None and times and any(abs(f["at"] - t) <= 20 for t in times)]
+    if not near and (D.get("category") or "").lower() == "demo":
+        near = frames
+    strip = "".join(f'<a href="file://{e(f["src"])}" target=_blank{" class=x" if f.get("extra") else ""}><img src="file://{e(f["src"])}" loading=lazy>'
+                    f'{mmss(f["at"]) if f["at"] is not None else ""}{" re-pulled" if f.get("extra") else ""}</a>' for f in near)
     t, pts = d["ticket"], D.get("points")
     cmds = [f"/resolve-dispute {t} keep"]
     if T.get("restore"):
         cmds.insert(0, f"/resolve-dispute {t} restore {T['restore']}")
-    if pts and (not T.get("restore") or T["restore"] != int(float(pts))):
+    if pts and T.get("restore") != int(float(pts)):
         cmds.append(f"/resolve-dispute {t} restore {int(float(pts))}")
-    btns = "".join(f'<button class="copy" data-copy="{e(c)}">{e(c)}</button>' for c in cmds)
-    status = "" if d["open"] else f'<span class="pill">resolved: {e(d.get("resolution"))}</span>'
-    return f'''<article class="dc k-{kind}" data-kind="{kind}" data-sprint="{d["sprint"]}">
-<div class="dh"><div><span class="tk">{e(t)}</span> <span class="muted">Sprint {d["sprint"]} · {e(D.get("category"))} · {e(D.get("ded_key"))} · filed {fmt_time(d["created"])}</span></div>
-<div><span class="pill pts">−{e(pts)}</span> <span class="pill {kind}">{KIND_LABEL[kind]}{(" " + str(T["restore"])) if T.get("restore") else ""}{" (lean)" if T.get("lean") else ""}</span> {status}</div></div>
-<h3>{md_inline(D.get("what"))}</h3>
-<div class="grid">
-<div class="col"><h4>The deduction</h4>
-<dl><dt>Rule</dt><dd>{md_inline(D.get("rule"))}</dd><dt>Grader's reason</dt><dd>{md_inline(D.get("reason"))}</dd>
-<dt>Fix the student was given</dt><dd>{md_inline(D.get("fix"))}</dd></dl>
-{f'<h4>Passage it rests on <span class="muted">{e(D.get("excerpt_ref"))}</span></h4><pre>{e(D.get("excerpt"))}</pre>' if D.get("excerpt") else ""}
-{f'<details><summary>Full {e(D.get("category"))} feedback the student read</summary><p>{md_inline(s.get("feedback", {}).get(catkey))}</p></details>' if s.get("feedback", {}).get(catkey) else ""}
-</div>
-<div class="col"><h4>{e(st["first"])}'s dispute</h4><blockquote>{e(d["why"])}</blockquote>
-<h4>Evidence</h4><div class="ev">{ev}</div>
-<div class="tri"><h4>Triage</h4>
-{f'<p><b>{KIND_LABEL[kind]}{(" " + str(T["restore"])) if T.get("restore") else ""}.</b> {md_inline(T.get("rec"))}</p>' if T.get("rec") else '<p class="muted">Not triaged yet.</p>'}
-{f'<p class="shows"><b>What the evidence shows:</b> {md_inline(T.get("shows"))}</p>' if T.get("shows") else ""}
-</div></div></div>
-{frames}
-<div class="cmds">{btns}<a class="muted" href="file://{e(d["dir"])}" target="_blank">evidence folder</a></div>
-</article>'''
+    return (f'<details class="inote tnote" open><summary>Triage: <span class="trec {kind}">{e(rec)}</span> '
+            f'<span class=instag>instructor only</span> <code>{e(t)}</code></summary>'
+            # The summary already names the recommendation; print the triage text only when it says more.
+            + (f'<p>{md_inline(T.get("rec"))}</p>' if T.get("rec") and not re.fullmatch(r"(?i)\s*(keep|restore\s*\d*|scott)\.?\s*", T["rec"])
+               else "" if T.get("rec") else "<p>Not triaged yet.</p>")
+            + (f'<p><b>What the evidence shows:</b> {md_inline(T.get("shows"))}</p>' if T.get("shows") else "")
+            + f'<p class=rule>Rubric: &ldquo;{md_inline(D.get("rule"))}&rdquo;</p><p><b>Grader&rsquo;s reason:</b> {md_inline(D.get("reason"))}</p>'
+            + (f'<p class=qm>{e(D.get("excerpt_ref"))}</p><pre class=dex>{e(D.get("excerpt"))}</pre>' if D.get("excerpt") else "")
+            + (f'<div class=tfr>{strip}</div>' if strip else "")
+            + '<div class=cmds>' + "".join(f'<button type=button class=copy data-copy="{e(c)}">{e(c)}</button>' for c in cmds)
+            + f'<a class=qm href="file://{e(d["dir"])}" target=_blank>evidence folder</a></div></details>')
 
 
-PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+def inject(st, n, ds):
+    """Write feedback/<net_id>-dispute.html: a copy of the student's own report with each dispute shown under
+    its deduction as submitted. The student and instructor copies are never touched."""
+    src = G / f"sprint-{n}/feedback/{st['net_id']}.html"
+    if not src.exists():
+        print("no report for", st["net_id"], "sprint", n)
+        return None
+    h = src.read_text()
+    # Read-only mirror: no live calls to the dispute or rating API, no student dispute forms.
+    h = re.sub(r'(<div class=deds id=deds) data-api="[^"]*" data-token="[^"]*"', r"\1", h)
+    h = re.sub(r"<form class=dform .*?</form>", "", h, flags=re.S)
+    frames = st["sprints"][n]["frames"]
+    for d in ds:
+        k = d["ded"].get("ded_key")
+        m = re.search(rf'<div class=ded id=ded-{re.escape(k)}>', h)
+        if not m:
+            print("deduction not found in report:", st["net_id"], n, k)
+            continue
+        # The row's action: the Dispute button becomes the state the student sees after sending.
+        row_end = h.index("</div>", h.index("<div class=dh>", m.end()))
+        row = h[m.end():row_end]
+        row2 = re.sub(r"<a class=dbtn[^>]*>Dispute</a>", "<span class=dst>Disputed</span>", row)
+        h = h[:m.end()] + row2 + h[row_end:]
+        # Insert after the row's explanation (.dx), before any following note.
+        dx = h.find("<div class=dx>", m.end())
+        dx_end = h.find("</div>", dx) + len("</div>")
+        h = h[:dx_end] + sent_block(d) + note_block(d, frames) + h[dx_end:]
+    mb = ""
+    if st["msgs"]:
+        mb = ('<div class=mbar><b>What ' + e(st["first"]) + ' wrote</b> <span class=instag>instructor only</span>'
+              + "".join(f'<div class=mw>{e(x["where"])} · {fmt_time(x["at"])}</div><div class=mt>{e(x["text"])}</div>' for x in st["msgs"]) + "</div>")
+    h = h.replace("</head>", CSS + "</head>", 1)
+    h = re.sub(r"(<body[^>]*>)", lambda mm: mm.group(1) + mb, h, count=1)
+    h = h.replace("</body>", JS + "</body>", 1)
+    out = G / f"sprint-{n}/feedback/{st['net_id']}-dispute.html"
+    out.write_text(h)
+    out.chmod(0o600)
+    return out
+
+
+def others_page(others, roster):
+    body = "".join(f'<section><h2>{e(roster.get(nid, {}).get("name") or nid)} <small>{e(nid)}</small></h2>'
+                   + "".join(f'<p class=mw>{e(m["where"])} · {fmt_time(m["at"])}</p><p class=mt>{e(m["text"])}</p>' for m in v)
+                   + "</section>" for nid, v in others.items())
+    return ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Other Messages</title>"
+            "<style>body{font:15px/1.5 -apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#141414;background:#fff}"
+            "h2{font-size:17px;color:#002E5D;border-top:1px solid #e5e5e5;padding-top:12px}small{color:#666;font-weight:400}.mw{color:#666;font-size:12.5px;margin:8px 0 0}.mt{white-space:pre-wrap;margin:2px 0}</style>"
+            "<h1 style='font-size:20px'>Messages from students with no open dispute</h1>" + body)
+
+
+def shell(entries, has_others, sprints):
+    """The rail of disputing students beside each one's mirrored report, like review.html."""
+    entries.sort(key=lambda x: (-x["scott"], -x["restore"], x["sprint"], -x["pts"], x["name"] or ""))
+    data = json.dumps(entries).replace("</", "<\\/")
+    tot = (f'{sum(x["open"] for x in entries)} open · {sum(x["pts"] for x in entries):g} pts at stake · '
+           f'recommend +{sum(x["restore"] for x in entries)} · {sum(x["scott"] for x in entries)} your call')
+    sbtn = "".join(f'<button type=button class=f data-s="{n}">Sprint {n}</button>' for n in sorted(sprints))
+    other = '<a class=oth href="disputes-other-messages.html" target=_blank>Other messages</a>' if has_others else ""
+    return SHELL.replace("%%DATA%%", data).replace("%%TOT%%", tot).replace("%%SBTN%%", sbtn).replace("%%OTHER%%", other).replace(
+        "%%BUILT%%", datetime.now().strftime("%a %b %-d, %-I:%M %p"))
+
+
+SHELL = r"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Dispute Triage</title>
 <style>
-:root{--bg:#fbfaf8;--panel:#fff;--ink:#1d1d1f;--muted:#6b6f76;--line:#e4e2dd;--navy:#002e5d;--soft:#f3f1ec;
---restore:#1f7a4d;--restore-bg:#e3f3ea;--keep:#5b6270;--keep-bg:#eceef1;--scott:#9a5b00;--scott-bg:#fbefd9;--sel:#e8eef6}
-@media (prefers-color-scheme:dark){:root{--bg:#141518;--panel:#1c1e22;--ink:#e8e8ea;--muted:#9aa0a8;--line:#2e3137;--navy:#8fb3e0;--soft:#23262b;
---restore:#6fd3a0;--restore-bg:#173528;--keep:#b5bcc8;--keep-bg:#2a2e35;--scott:#f0b45c;--scott-bg:#3a2b12;--sel:#22314a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-a{color:var(--navy)}code{background:var(--soft);padding:0 4px;border-radius:4px;font-size:.92em}
-.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:2px solid var(--navy);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.top h1{font-size:17px;margin:0 12px 0 0}.top .muted{margin-right:auto}
-input[type=search]{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:200px}
-.f{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px}
-.f.on{background:var(--navy);color:var(--panel);border-color:var(--navy)}
-.wrap{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 54px)}
-.rail{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 54px);position:sticky;top:54px;background:var(--panel)}
-.ri{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;padding:10px 14px;cursor:pointer;font:inherit}
-.ri:hover{background:var(--soft)}.ri.on{background:var(--sel);box-shadow:inset 3px 0 0 var(--navy)}
-.rn{display:block;font-weight:600}.rm{display:block;font-size:12.5px;color:var(--muted)}.rc{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--keep-bg);color:var(--keep);white-space:nowrap}
-.pill.restore{background:var(--restore-bg);color:var(--restore)}.pill.scott{background:var(--scott-bg);color:var(--scott)}.pill.keep{background:var(--keep-bg);color:var(--keep)}
-.pill.msg{background:var(--sel);color:var(--navy)}.pill.pts{background:var(--soft);color:var(--ink)}
-main{padding:18px 22px;max-width:1150px}.panel{display:none}.panel.on{display:block}
-.sh{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap}
-.sh h2{margin:0;font-size:22px}.ph{font-size:20px}.muted{color:var(--muted)}
-.sprints{display:grid;gap:8px;margin-bottom:14px}.sprint{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
-.sl{font-weight:700;color:var(--navy)}.scores{display:flex;flex-wrap:wrap;gap:4px 14px}.links{font-size:13.5px}
-.card,.dc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
-.dc{border-left:4px solid var(--keep)}.dc.k-restore{border-left-color:var(--restore)}.dc.k-scott{border-left-color:var(--scott)}
-.dh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px}.tk{font-family:ui-monospace,Menlo,monospace;font-weight:600}
-.dc h3{margin:8px 0 10px;font-size:16.5px}h4{margin:10px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}dl{margin:0}dt{font-size:12.5px;color:var(--muted);margin-top:6px}dd{margin:0}
-pre{white-space:pre-wrap;background:var(--soft);padding:8px 10px;border-radius:6px;font-size:12.5px;margin:4px 0;max-height:260px;overflow:auto}
-blockquote{margin:0;padding:8px 12px;background:var(--soft);border-left:3px solid var(--navy);border-radius:4px;white-space:pre-wrap}
-.tri{margin-top:10px;padding:8px 12px;border-radius:6px;background:var(--keep-bg)}.k-restore .tri{background:var(--restore-bg)}.k-scott .tri{background:var(--scott-bg)}
-.tri p{margin:4px 0}.evimg{max-width:100%;max-height:220px;border:1px solid var(--line);border-radius:4px;margin:4px 4px 0 0}
-.frames summary{cursor:pointer;margin-top:10px;color:var(--navy)}.strip{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
-.fr{flex:0 0 auto;text-decoration:none;color:var(--muted);font-size:12px;text-align:center}.fr img{display:block;height:130px;border:1px solid var(--line);border-radius:4px}.fr.x img{border:2px solid var(--scott)}
-.cmds{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px}
-.copy{font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer}
-.copy:active{transform:translateY(1px)}.copy.done{background:var(--restore-bg);color:var(--restore);border-color:var(--restore)}
-.msg{border-top:1px solid var(--line);padding:8px 0}.msg:first-of-type{border-top:0}.mw{font-size:12.5px;color:var(--muted)}.mt{white-space:pre-wrap}
-.hidden{display:none!important}.dc.hide{display:none}
-@media (max-width:820px){.wrap{grid-template-columns:1fr}.rail{position:static;max-height:260px}.grid{grid-template-columns:1fr}main{padding:12px 16px}}
+:root{--navy:#002E5D;--royal:#003DA5;--ink:#141414;--mute:#666;--line:#E5E5E5;--bg:#fff;--soft:#F5F7FA}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex}
+aside{width:300px;flex:0 0 300px;border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+.hd{padding:12px 14px;border-bottom:2px solid var(--navy)}.hd h1{font-size:16px;margin:0 0 2px;color:var(--navy)}.hd .sub{font-size:12px;color:var(--mute)}
+.ctl{padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}
+#q{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:6px;font:inherit}
+.f{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;cursor:pointer}.f.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#list a{display:block;padding:9px 14px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}#list a:hover{background:var(--soft)}
+#list a.on{background:#E8EEF6;box-shadow:inset 3px 0 0 var(--navy)}
+.nm{font-weight:600}.mt{font-size:12px;color:var(--mute)}.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:11.5px;padding:0 7px;border-radius:999px;background:#EEF0F3;color:#4a5262}.tag.r{background:#e8f2e5;color:#2f6b2a}.tag.s{background:#fff1c2;color:#7a5a00}.tag.m{background:#E8EEF6;color:var(--navy)}
+.foot{padding:8px 14px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}.oth{display:block;padding:8px 14px;border-top:1px solid var(--line);color:var(--navy)}
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+.bar button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 10px;cursor:pointer}.bar button:disabled{opacity:.4}
+iframe{border:0;flex:1;width:100%}
+@media (max-width:820px){body{flex-direction:column}aside{width:100%;flex:0 0 auto;height:auto;max-height:45vh}main{height:auto;min-height:70vh}}
 </style></head><body>
-<div class="top"><h1>Dispute triage</h1><span class="muted">%%SUMMARY%% · built %%BUILT%%</span>
-<input type="search" id="q" placeholder="Search name or net ID">
-<button class="f" data-kind="scott">Your call</button><button class="f" data-kind="restore">Restore</button><button class="f" data-kind="keep">Keep</button>
-%%SPRINTS%%</div>
-<div class="wrap"><nav class="rail" id="rail">%%RAIL%%</nav><main id="main">%%PANELS%%</main></div>
+<aside><div class=hd><h1>Dispute triage</h1><div class=sub>%%TOT%% · built %%BUILT%%</div></div>
+<div class=ctl><input id=q type=search placeholder="Search name or net ID">
+<button type=button class=f data-k=scott>Your call</button><button type=button class=f data-k=restore>Restore</button>%%SBTN%%</div>
+<ol id=list></ol>%%OTHER%%<div class=foot><span id=count></span> · j and k move between students</div></aside>
+<main><div class=bar><span id=who></span><span><label><input type=checkbox id=notes checked> My notes</label>
+<button type=button id=prev>Previous</button> <button type=button id=next>Next</button> <a id=open target=_blank>Open on its own</a></span></div>
+<iframe id=frame title="Student report with disputes"></iframe></main>
 <script>
-const items=[...document.querySelectorAll('.ri')],panels=[...document.querySelectorAll('.panel')];let kind=null,sprint=null;
-function show(i){items.forEach(b=>b.classList.toggle('on',b.dataset.i==i));panels.forEach(p=>p.classList.toggle('on',p.dataset.i==i));
- try{localStorage.setItem('dt-sel',i)}catch(e){};applyCards();window.scrollTo(0,0)}
-function applyCards(){document.querySelectorAll('.dc').forEach(c=>c.classList.toggle('hide',(kind&&c.dataset.kind!==kind)||(sprint&&c.dataset.sprint!==sprint)))}
-function filter(){const q=document.getElementById('q').value.trim().toLowerCase();
- items.forEach(b=>{const ok=(!q||b.dataset.q.includes(q))&&(!kind||b.dataset.kinds.split(' ').includes(kind))&&(!sprint||b.dataset.sprints.split(' ').includes(sprint));b.classList.toggle('hidden',!ok)});applyCards()}
-items.forEach(b=>b.onclick=()=>show(b.dataset.i));
-document.getElementById('q').oninput=filter;
-document.querySelectorAll('.f').forEach(f=>f.onclick=()=>{if(f.dataset.kind){kind=kind===f.dataset.kind?null:f.dataset.kind;document.querySelectorAll('.f[data-kind]').forEach(x=>x.classList.toggle('on',x.dataset.kind===kind))}
- else{sprint=sprint===f.dataset.sprint?null:f.dataset.sprint;document.querySelectorAll('.f[data-sprint]').forEach(x=>x.classList.toggle('on',x.dataset.sprint===sprint))}filter()});
-document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{const t=b.dataset.copy,l=b.textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
- b.classList.add('done');b.textContent='Copied';setTimeout(()=>{b.classList.remove('done');b.textContent=l},1200)});
-document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;const vis=items.filter(b=>!b.classList.contains('hidden'));const cur=vis.findIndex(b=>b.classList.contains('on'));
- if(ev.key==='j'&&cur<vis.length-1)show(vis[cur+1].dataset.i);if(ev.key==='k'&&cur>0)show(vis[cur-1].dataset.i)});
-let start=items[0]&&items[0].dataset.i;try{const s=localStorage.getItem('dt-sel');if(s&&items.some(b=>b.dataset.i==s))start=s}catch(e){}
-if(start!==undefined)show(start);
+const P=%%DATA%%;let k=null,s=null,cur=null;
+const list=document.getElementById('list'),frame=document.getElementById('frame'),q=document.getElementById('q'),notes=document.getElementById('notes');
+const store={get:x=>{try{return localStorage.getItem(x)}catch(_){return null}},set:(x,v)=>{try{localStorage.setItem(x,v)}catch(_){}}};
+const shown=()=>P.filter(p=>(!k||(k==='scott'?p.scott:p.restore))&&(!s||String(p.sprint)===s)&&(p.name+' '+p.net_id).toLowerCase().includes(q.value.trim().toLowerCase()));
+function draw(){const xs=shown();list.innerHTML='';
+ xs.forEach(p=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+p.id;a.dataset.id=p.id;if(p.id===cur)a.className='on';
+  a.innerHTML=`<div class=nm></div><div class=mt>${p.net_id} · Sprint ${p.sprint} · posted ${p.score??'?'}/40</div><div class=tags>`
+   +`<span class=tag>${p.open} disputed · ${p.pts} pts</span>`+(p.restore?`<span class="tag r">+${p.restore}</span>`:'')
+   +(p.scott?`<span class="tag s">${p.scott} your call</span>`:'')+(p.msgs?`<span class="tag m">${p.msgs} msg</span>`:'')+'</div>';
+  a.querySelector('.nm').textContent=p.name;a.onclick=ev=>{ev.preventDefault();pick(p.id)};li.append(a);list.append(li)});
+ document.getElementById('count').textContent=xs.length+' shown';nav()}
+function pick(id){const p=P.find(x=>x.id===id);if(!p)return;cur=id;store.set('dtri',id);history.replaceState(null,'','#'+id);
+ frame.src=p.src;document.getElementById('open').href=p.src;
+ const w=document.getElementById('who');w.innerHTML='';const b=document.createElement('b');b.textContent=p.name;w.append(b,` · Sprint ${p.sprint} · ${p.open} disputed`);
+ list.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));const on=list.querySelector('a.on');on&&on.scrollIntoView({block:'nearest'});nav()}
+function step(d){const xs=shown(),i=xs.findIndex(p=>p.id===cur);if(xs[i+d])pick(xs[i+d].id)}
+function nav(){const xs=shown(),i=xs.findIndex(p=>p.id===cur);document.getElementById('prev').disabled=i<=0;document.getElementById('next').disabled=i<0||i>=xs.length-1}
+frame.addEventListener('load',()=>{try{frame.contentWindow.postMessage({notes:notes.checked},'*')}catch(_){}});
+notes.onchange=()=>{store.set('dtri-notes',notes.checked?'1':'0');try{frame.contentWindow.postMessage({notes:notes.checked},'*')}catch(_){}};
+document.getElementById('prev').onclick=()=>step(-1);document.getElementById('next').onclick=()=>step(1);q.oninput=draw;
+document.querySelectorAll('.f').forEach(f=>f.onclick=()=>{if(f.dataset.k){k=k===f.dataset.k?null:f.dataset.k;document.querySelectorAll('.f[data-k]').forEach(x=>x.classList.toggle('on',x.dataset.k===k))}
+ else{s=s===f.dataset.s?null:f.dataset.s;document.querySelectorAll('.f[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s===s))}draw()});
+document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='j')step(1);if(ev.key==='k')step(-1)});
+if(store.get('dtri-notes')==='0')notes.checked=false;
+draw();const h=location.hash.slice(1),saved=store.get('dtri');pick((P.find(p=>p.id===h)||P.find(p=>p.id===saved)||shown()[0]||{}).id);
 </script></body></html>"""
+
 
 if __name__ == "__main__":
     main()
