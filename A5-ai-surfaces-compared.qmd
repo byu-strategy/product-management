@@ -183,7 +183,3 @@ Screenshots taken December 1, 2026. Where a product needs a work account we did 
 
 ![Google: [Gemini Enterprise Agent Platform](https://console.cloud.google.com/agent-platform/overview)](images/ai-services/google-agent-platform.jpg)
 :::
-
-## At BYU
-
-Every BYU student, faculty member, and staff member has Microsoft Copilot Chat with enterprise data protection, signed in with a BYU account at office.byu.edu ([BYU](https://ai.byu.edu/copilot-information-page)). BYU asks that nonpublic institutional data not be entered into it. Microsoft 365 Copilot is licensed separately, in limited numbers, by application ([BYU](https://ai.byu.edu/obtaining-a-microsoft-365-copilot-license)). For anything else in the Microsoft column, check BYU's AI pages or ask the Office of Information Technology, since access depends on BYU's licensing and changes over time.
