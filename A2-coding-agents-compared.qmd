@@ -5,7 +5,7 @@ title: "Claude Code and Other Coding Agents"
 ::: {.callout-note}
 ## What this appendix is
 
-This course teaches with Claude Code. Three other coding agents run in the terminal on the same agent loop ([Chapter 1](01-building-with-ai-agents.qmd#what-makes-an-agent-an-agent)): OpenAI's **Codex**, GitHub's **Copilot CLI**, and Google's **Antigravity CLI** (which replaced Gemini CLI for individual users on June 18, 2026). The model and the harness differ, so the commands, file names, and safety controls differ too. This appendix maps each Claude Code concept the book teaches to its counterpart in the other three, so that what you learn here works whichever agent your team or employer uses.
+This course teaches with Claude Code. Three other coding agents run in the terminal on the same agent loop ([Chapter 1](01-building-with-ai-agents.qmd#what-makes-an-agent-an-agent)): OpenAI's **Codex**, GitHub's **Copilot CLI**, and Google's **Antigravity CLI** (which replaced Gemini CLI for individual users on June 18, 2026). The model and the harness differ, so the commands, file names, and safety controls differ too. This appendix maps each Claude Code concept the book teaches to its counterpart in the other three, so that what you learn here works whichever agent your team or employer uses. For each company's other AI products, from chat assistants to developer platforms, see [AI Services Compared](A5-ai-services-compared.qmd).
 
 The tables come first: what each tool costs, a score for how much harness each one has, then features, files, every command, every tool the agent can call, and keys. After them, one section per tool covers the differences that change what you do.
 

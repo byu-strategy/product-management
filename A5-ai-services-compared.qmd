@@ -1,0 +1,189 @@
+---
+title: "AI Services Compared: Microsoft, OpenAI, Anthropic, and Google"
+---
+
+::: {.callout-note}
+## What this appendix is
+
+Microsoft, OpenAI, Anthropic, and Google each sell a family of AI products, and the families line up. Each company has a chat assistant, a way to make a simple custom assistant, an agent builder, a developer platform, and a coding agent. The names differ, and they change often. This appendix lines the four families up by what each product is for, ordered from the simplest to the most technical, so that what you know about one company's tools carries over to the others.
+
+The coding agents in row 8 get a full comparison in [Claude Code and Other Coding Agents](A2-coding-agents-compared.qmd). This page covers everything else.
+
+Every cell was checked against each company's own pages on December 1, 2026. These products are renamed, merged, and retired every few months; when this page and a company's documentation disagree, the documentation is right. "No direct equivalent" means we found no product from that company that does the same job.
+:::
+
+## The concordance
+
+Each row is one job. Row 1 needs no setup; row 10 needs code and a cloud account. Each name links to the product itself where it has a page you can open, and to its documentation where it is a code library.
+
+| | What it's for | Microsoft | OpenAI | Anthropic | Google |
+|---|---|---|---|---|---|
+| 1 | Everyday AI chat | [Copilot Chat](https://copilot.cloud.microsoft/chat) | [ChatGPT](https://chatgpt.com/) | [Claude](https://claude.ai/new) | [Gemini app](https://gemini.google.com/app) |
+| 2 | AI inside your email, documents, and meetings | Microsoft 365 Copilot | [ChatGPT plugins](https://chatgpt.com/apps/) for Outlook and SharePoint | [Microsoft 365 connector](https://claude.com/connectors/microsoft-365) | [Gemini in Google Workspace](https://workspace.google.com/solutions/ai/) |
+| 3 | A simple assistant built from instructions and files | [Agent Builder](https://copilot.cloud.microsoft/agents/new) | [Projects](https://chatgpt.com/projects) | [Projects](https://claude.ai/projects) | [Skills](https://gemini.google.com/app) |
+| 4 | Automate recurring work | [Power Automate](https://make.powerautomate.com) and Copilot Studio workflows | [Scheduled tasks](https://chatgpt.com/scheduled) | [Scheduled tasks](https://claude.ai/scheduled-task) | [Workspace Studio](https://studio.workspace.google.com/) |
+| 5 | Small business apps without code | [Power Apps](https://make.powerapps.com) | No direct equivalent | [Artifacts](https://claude.ai/artifacts) | [AppSheet](https://www.appsheet.com/home) |
+| 6 | No-code agents that work for a team | [Copilot Studio](https://copilotstudio.microsoft.com) | [Workspace agents](https://chatgpt.com/agents) | No direct equivalent | [Gemini Enterprise Workflow Builder](https://business.gemini.google/) |
+| 7 | Edit a no-code agent as code and sync it back | [Copilot Studio for VS Code](https://marketplace.visualstudio.com/items?itemName=ms-CopilotStudio.vscode-copilotstudio) | No direct equivalent | No direct equivalent | No direct equivalent |
+| 8 | AI coding agent | [GitHub Copilot](https://github.com/copilot) | [Codex](https://chatgpt.com/codex/cloud) | [Claude Code](https://claude.ai/code) | [Antigravity](https://antigravity.google/) |
+| 9 | Developer kit for building agents in code | [Microsoft 365 Agents Toolkit](https://marketplace.visualstudio.com/items?itemName=TeamsDevApp.ms-teams-vscode-extension) | [Agents SDK](https://openai.github.io/openai-agents-python/) | [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) | [Agent Development Kit (ADK)](https://adk.dev/) |
+| 10 | Cloud platform for building AI apps in code | [Microsoft Foundry](https://ai.azure.com) | [OpenAI API Platform](https://platform.openai.com/) | [Claude Platform](https://platform.claude.com/) | [Gemini Enterprise Agent Platform](https://console.cloud.google.com/agent-platform/overview) |
+
+Notes on the rows:
+
+- **Row 2.** Microsoft 365 Copilot is a paid license added to a Microsoft 365 account, so it has no public page to open. OpenAI now calls its connectors "plugins." Anthropic's [Microsoft 365 connector](https://support.claude.com/en/articles/15183774-connect-to-microsoft-365) reaches SharePoint, OneDrive, Outlook, and Teams.
+- **Row 3.** These are the closest matches, and they differ in scope. Agent Builder makes a named agent that others can open. A project in ChatGPT or Claude is a workspace of chats that share instructions and files. Google's skills are reusable instructions that Gemini applies when they fit the request.
+- **Row 6.** Anthropic has no no-code agent builder. Its closest product, [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview), runs agents for you but is set up in code. OpenAI lists workspace agents as a [research preview](https://chatgpt.com/features/workspace-agents/) for its Business, Enterprise, Edu, and Teachers plans.
+- **Row 7.** Microsoft's documentation names Claude Code and GitHub Copilot as tools for editing a Copilot Studio agent's files ([overview](https://learn.microsoft.com/microsoft-copilot-studio/visual-studio-code-extension-overview)).
+- **Row 10.** Microsoft Foundry and Google's platform both host Claude models alongside their own ([Foundry](https://azure.microsoft.com/en-us/blog/claude-in-microsoft-foundry-is-now-generally-available/), [Google Cloud](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed)).
+
+## Recent changes
+
+Several products in the table were renamed, merged, or retired in 2026. Dates are when each change took effect, newest first; the first two had been announced but not yet happened when this page was checked.
+
+| Date | Company | Change |
+|---|---|---|
+| December 17, 2026 | Google | Gems are removed from the Gemini app for personal accounts, replaced by skills; they became read-only on November 17. Work and school accounts follow in 2027 ([Google](https://support.google.com/gemini/answer/18560919?hl=en)). |
+| December 11, 2026 | OpenAI | Custom GPTs retire across ChatGPT plans; OpenAI points users to workspace agents and projects ([SVA Consulting](https://consulting.sva.com/insights/openai-is-retiring-custom-gpts-what-you-need-to-know-1)). |
+| November 30, 2026 | OpenAI | Agent Builder, the visual canvas in AgentKit, is no longer available ([OpenAI](https://openai.com/index/introducing-agentkit/)). |
+| September 16, 2026 | Anthropic | Claude Cowork and Claude chat merge into one Claude app; Claude Code stays separate ([Anthropic](https://claude.com/blog/cowork-is-now-claude)). |
+| September 3, 2026 | Google | Agent Designer, renamed Workflow Builder, becomes generally available in Gemini Enterprise ([release notes](https://docs.cloud.google.com/gemini/enterprise/docs/release-notes)). |
+| June 17, 2026 | OpenAI | ChatGPT gets a Scheduled page for recurring tasks, replacing Pulse ([9to5Mac](https://9to5mac.com/2026/06/17/openai-launches-scheduled-tasks-in-chatgpt-details-here/)). |
+| April 2026 | Google | Vertex AI is renamed Gemini Enterprise Agent Platform ([name changes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes)). |
+| January 2026 | Microsoft | The Copilot Studio extension for VS Code becomes generally available ([Microsoft](https://devblogs.microsoft.com/microsoft365dev/copilot-studio-extension-for-visual-studio-code-is-now-generally-available/)). |
+
+## What each one looks like
+
+Screenshots taken December 1, 2026. Where a product needs a work account we did not have, the screenshot is the product's public page instead.
+
+### 1. Everyday AI chat
+
+::: {layout-ncol=4}
+![Microsoft: [Copilot Chat](https://copilot.cloud.microsoft/chat)](images/ai-services/ms-copilot-chat.jpg)
+
+![OpenAI: [ChatGPT](https://chatgpt.com/)](images/ai-services/openai-chatgpt.jpg)
+
+![Anthropic: [Claude](https://claude.ai/new)](images/ai-services/anthropic-claude.jpg)
+
+![Google: [Gemini app](https://gemini.google.com/app)](images/ai-services/google-gemini.jpg)
+:::
+
+### 2. AI inside your email, documents, and meetings
+
+::: {layout-ncol=4}
+![Microsoft: Microsoft 365 Copilot](images/ai-services/ms-m365-copilot.jpg)
+
+![OpenAI: [ChatGPT plugins](https://chatgpt.com/apps/)](images/ai-services/openai-sharepoint.jpg)
+
+![Anthropic: [Microsoft 365 connector](https://claude.com/connectors/microsoft-365)](images/ai-services/anthropic-m365.jpg)
+
+![Google: [Gemini in Google Workspace](https://workspace.google.com/solutions/ai/)](images/ai-services/google-workspace-ai.jpg)
+:::
+
+### 3. A simple assistant built from instructions and files
+
+::: {layout-ncol=4}
+![Microsoft: [Agent Builder](https://copilot.cloud.microsoft/agents/new)](images/ai-services/ms-agent-builder.jpg)
+
+![OpenAI: [Projects](https://chatgpt.com/projects)](images/ai-services/openai-projects.jpg)
+
+![Anthropic: [Projects](https://claude.ai/projects)](images/ai-services/anthropic-projects.jpg)
+
+![Google: [Skills](https://support.google.com/gemini/answer/18560919?hl=en)](images/ai-services/google-skills.jpg)
+:::
+
+### 4. Automate recurring work
+
+::: {layout-ncol=4}
+![Microsoft: [Power Automate](https://make.powerautomate.com)](images/ai-services/ms-power-automate.jpg)
+
+![OpenAI: [Scheduled tasks](https://chatgpt.com/scheduled)](images/ai-services/openai-scheduled.jpg)
+
+![Anthropic: [Scheduled tasks](https://claude.ai/scheduled-task)](images/ai-services/anthropic-scheduled.jpg)
+
+![Google: [Workspace Studio](https://studio.workspace.google.com/)](images/ai-services/google-studio.jpg)
+:::
+
+### 5. Small business apps without code
+
+:::: {layout-ncol=4}
+![Microsoft: [Power Apps](https://make.powerapps.com)](images/ai-services/ms-power-apps.jpg)
+
+::: {}
+**OpenAI:** no direct equivalent
+:::
+
+![Anthropic: [Artifacts](https://claude.ai/artifacts)](images/ai-services/anthropic-artifacts.jpg)
+
+![Google: [AppSheet](https://www.appsheet.com/home)](images/ai-services/google-appsheet.jpg)
+::::
+
+### 6. No-code agents that work for a team
+
+::: {layout-ncol=4}
+![Microsoft: [Copilot Studio](https://copilotstudio.microsoft.com)](images/ai-services/ms-copilot-studio.jpg)
+
+![OpenAI: [Workspace agents](https://chatgpt.com/agents)](images/ai-services/openai-workspace-agents.jpg)
+
+![Anthropic: no no-code builder; closest is [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview), set up in code](images/ai-services/anthropic-managed.jpg)
+
+![Google: [Gemini Enterprise](https://cloud.google.com/gemini-enterprise) Workflow Builder](images/ai-services/google-gemini-enterprise.jpg)
+:::
+
+### 7. Edit a no-code agent as code and sync it back
+
+:::: {layout-ncol=4}
+![Microsoft: [Copilot Studio for VS Code](https://marketplace.visualstudio.com/items?itemName=ms-CopilotStudio.vscode-copilotstudio)](images/ai-services/ms-studio-vscode.jpg)
+
+::: {}
+**OpenAI:** no direct equivalent
+:::
+
+::: {}
+**Anthropic:** no direct equivalent
+:::
+
+::: {}
+**Google:** no direct equivalent
+:::
+::::
+
+### 8. AI coding agent
+
+::: {layout-ncol=4}
+![Microsoft: [GitHub Copilot](https://github.com/copilot)](images/ai-services/ms-github-copilot.jpg)
+
+![OpenAI: [Codex](https://chatgpt.com/codex/cloud)](images/ai-services/openai-codex.jpg)
+
+![Anthropic: [Claude Code](https://claude.ai/code)](images/ai-services/anthropic-claude-code.jpg)
+
+![Google: [Antigravity](https://antigravity.google/)](images/ai-services/google-antigravity.jpg)
+:::
+
+### 9. Developer kit for building agents in code
+
+::: {layout-ncol=4}
+![Microsoft: [Microsoft 365 Agents Toolkit](https://marketplace.visualstudio.com/items?itemName=TeamsDevApp.ms-teams-vscode-extension)](images/ai-services/ms-agents-toolkit.jpg)
+
+![OpenAI: [Agents SDK](https://openai.github.io/openai-agents-python/)](images/ai-services/openai-agents-sdk.jpg)
+
+![Anthropic: [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)](images/ai-services/anthropic-agent-sdk.jpg)
+
+![Google: [Agent Development Kit](https://adk.dev/)](images/ai-services/google-adk.jpg)
+:::
+
+### 10. Cloud platform for building AI apps in code
+
+::: {layout-ncol=4}
+![Microsoft: [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry)](images/ai-services/ms-foundry.jpg)
+
+![OpenAI: [API Platform](https://platform.openai.com/)](images/ai-services/openai-api.jpg)
+
+![Anthropic: [Claude Platform](https://platform.claude.com/)](images/ai-services/anthropic-platform.jpg)
+
+![Google: [Gemini Enterprise Agent Platform](https://console.cloud.google.com/agent-platform/overview)](images/ai-services/google-agent-platform.jpg)
+:::
+
+## At BYU
+
+Every BYU student, faculty member, and staff member has Microsoft Copilot Chat with enterprise data protection, signed in with a BYU account at office.byu.edu ([BYU](https://ai.byu.edu/copilot-information-page)). BYU asks that nonpublic institutional data not be entered into it. Microsoft 365 Copilot is licensed separately, in limited numbers, by application ([BYU](https://ai.byu.edu/obtaining-a-microsoft-365-copilot-license)). For anything else in the Microsoft column, check BYU's AI pages or ask the Office of Information Technology, since access depends on BYU's licensing and changes over time.
