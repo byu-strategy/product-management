@@ -4,11 +4,17 @@ This course site is updated during the semester, and every meaningful update is 
 
 New entries appear at the top.
 
+## v2.14.1 (2026-12-01)
+
+Appendix A5 is trimmed to the comparison itself.
+
+- **Fixes and polish.** [AI Surfaces Compared](A5-ai-surfaces-compared.qmd) no longer has a separate BYU section; it ends with the screenshots.
+
 ## v2.14.0 (2026-12-01)
 
 A new appendix compares the AI surfaces from Microsoft, OpenAI, Anthropic, and Google.
 
-- **AI Surfaces Compared.** [Appendix A5](A5-ai-surfaces-compared.qmd) lines up each company's AI surfaces by what they are for, from everyday chat to developer platforms, ordered from simplest to most technical. Every product is linked and shown in a screenshot, with a list of 2026 renames and retirements and a note on what BYU provides.
+- **AI Surfaces Compared.** [Appendix A5](A5-ai-surfaces-compared.qmd) lines up each company's AI surfaces by what they are for, from everyday chat to developer platforms, ordered from simplest to most technical. Every product is linked and shown in a screenshot, with a list of 2026 renames and retirements.
 - **Discovery Is a Build.** [Chapter 4](04-finding-and-validating-the-problem.qmd#discovery-build) has a new section that walks through discovery as a seven-phase loop, with what you do, what you produce, and when each phase is done.
 - **Fixes and polish.** Appendix A2 now links to the new comparison.
 
