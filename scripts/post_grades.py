@@ -29,7 +29,11 @@ from sprint_config import COURSE, COURSE_ID, DATA, SPRINTS
 LOG_COLS = ["net_id", "canvas_user_id", "score", "posted_at", "comment_file_id"]
 
 
-def comment_text(row, sprint, note=""):
+def comment_text(row, sprint, note="", reply=""):
+    # A dispute answer is Scott's reply as the comment itself, then the report (Scott, 2026-12-01: answer
+    # disputes in a Canvas comment, not by email).
+    if reply:
+        return f"{reply.strip()}\n\nYour updated Sprint {sprint} report is attached."
     return (f"{row['preferred_first'] or row['name']}, your Sprint {sprint} report is attached. Open it in your "
             f"browser: it covers each category, your builder profile, and next steps for Sprint {sprint + 1}. "
             + (f"To dispute a deduction, use its Dispute button in the report. Other questions: reply to this comment."
@@ -71,7 +75,13 @@ def main():
                          "comment for each student, then post the new one, so nobody gets two")
     ap.add_argument("--note", default="",
                     help="a sentence added to the comment, e.g. that the report was updated after a regrade")
+    ap.add_argument("--reply-file", default="",
+                    help="a dispute answer: the file's text becomes the whole comment, followed by one line saying "
+                         "the updated report is attached (use with --test <net_id> --replace)")
     a = ap.parse_args()
+    a.reply = Path(a.reply_file).read_text().strip() if a.reply_file else ""
+    if a.reply and not a.test:
+        sys.exit("--reply-file answers one student: use it with --test <net_id>")
 
     base = DATA / f"grading/sprint-{a.sprint}"
     rows = list(csv.DictReader(open(base / "grades.csv")))
@@ -104,7 +114,7 @@ def main():
     print(f"{asg['name']} ({aid}), {asg['points_possible']:g} points, "
           f"manual posting {'on' if asg.get('post_manually') else 'OFF'}")
     for r, pdf in todo:
-        print(f"  {r['net_id']:10} {r['final_total']:>5}  {report_name(a.sprint)}  \"{comment_text(r, a.sprint, a.note)}\"")
+        print(f"  {r['net_id']:10} {r['final_total']:>5}  {report_name(a.sprint)}  \"{comment_text(r, a.sprint, a.note, a.reply)}\"")
     print(f"{len(todo)} to post, {len(skipped)} skipped"
           + "".join(f"\n  skip {n}: {why}" for n, why in skipped if why != "not approved")
           + (f"\n  {sum(1 for _, w in skipped if w == 'not approved')} not approved yet" if skipped else ""))
@@ -144,7 +154,7 @@ def main():
             fid = upload(cfg, aid, uid, pdf, report_name(a.sprint))
             api.put(f"/assignments/{aid}/submissions/{uid}", json={
                 "submission": {"posted_grade": r["final_total"]},
-                "comment": {"text_comment": comment_text(r, a.sprint, a.note), "file_ids": [fid]}})
+                "comment": {"text_comment": comment_text(r, a.sprint, a.note, a.reply), "file_ids": [fid]}})
             got = api.get(f"/assignments/{aid}/submissions/{uid}")
             # Canvas applies the late policy itself, so its score can be lower by points_deducted.
             ok = abs((got.get("score") or 0) + (got.get("points_deducted") or 0) - float(r["final_total"])) < 0.01
