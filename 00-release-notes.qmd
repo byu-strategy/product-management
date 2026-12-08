@@ -4,6 +4,12 @@ This course site is updated during the semester, and every meaningful update is 
 
 New entries appear at the top.
 
+## v2.14.2 (2026-12-07)
+
+The final exam is 48 questions.
+
+- **Final exam.** The [Final Exam](00-assessments.qmd#final-exam) is 48 questions, and all 48 count toward your score. The schedule's exam table shows the same.
+
 ## v2.14.1 (2026-12-01)
 
 Appendix A5 is trimmed to the comparison itself.
