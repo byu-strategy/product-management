@@ -532,7 +532,7 @@ def build(student, sub, plan_sub, cfg, due):
         at = sub.get("submitted_at")
         cutoff = max(due, local(at)) if at else due
         # Scott can extend one student's window in sprint-N/special-windows.json ("window_end"), e.g. to
-        # read a review committed after the Canvas submission (2026-11-24: eaglety, rmurray9, jeppsb15).
+        # read a review committed after the Canvas submission (first used 2026-11-24, three students).
         # Canvas still applies the late policy.
         _sw = cfg["out"] / "special-windows.json"
         _we = (json.loads(_sw.read_text()) if _sw.exists() else {}).get(net_id, {}).get("window_end")

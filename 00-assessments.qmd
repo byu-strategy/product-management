@@ -70,13 +70,10 @@ as the final (below): 80% correct or better earns all 25 points.
 
 ### Final Exam {#final-exam}
 
-**25 points | Testing center, Tue, Dec 8 to Wed, Dec 9 | 84 questions, 2 hours**
+**25 points | Testing center, Tue, Dec 8 to Wed, Dec 9 | 48 questions**
 
-Cumulative across all six axes. 72 questions count toward your score, weighted toward the axes
-with the most to know: Agentic Workflow 16, Application Architecture 14, AI Systems 11, Discovery
-11, Launch and Learn 11, and Design 9. The other 12 are trial questions being tested for future
-exams; they look like the rest and do not count. Every question comes from what the chapters
-teach, in three kinds: know it (what something is or is for), use it (which tool or step fits a
+Cumulative across all six axes. All 48 questions count toward your score. Every question comes
+from what the chapters teach, in three kinds: know it (what something is or is for), use it (which tool or step fits a
 short situation), and predict it (what happens, or what went wrong, and why).
 
 **Your points.** The exam is meant to be hard, so 80% correct earns full credit:

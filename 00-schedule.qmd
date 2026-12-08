@@ -82,7 +82,7 @@ Both exams are taken in the testing center on your own schedule within the windo
 | Exam | Window | Covers | Questions |
 |------|--------|--------|-------|
 | Midterm | Tue, Oct 20 to Thu, Oct 22 | Classes 1 through 6: Agentic Workflow, Discovery, Design | 36 |
-| Final | Tue, Dec 8 to Wed, Dec 9 | Cumulative, all six axes | 84 (72 scored), 2 hours |
+| Final | Tue, Dec 8 to Wed, Dec 9 | Cumulative, all six axes | 48 |
 
 On both exams, 80% correct earns full credit, and you get a result for each axis (Developing, Proficient, or Strong). See [Assessments](00-assessments.qmd#final-exam) for how points are figured.
 
