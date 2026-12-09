@@ -228,6 +228,15 @@ def supplied_loom(net_id, cfg, deadline):
     return (lm if ok else None), record
 
 
+def accepted_non_loom(cfg):
+    """Non-Loom demos Scott accepted for one sprint (2026-12-09: a Sprint 5 demo on Google Drive, recorded
+    before the deadline while the student's Loom account was locked). Rows in
+    grading/sprint-N/non-loom-accepted.csv (net_id,note). The packet then reads the video like a Sprint 1
+    non-Loom demo, and the note tells the grader to score it on the demo rubric as if it were a Loom."""
+    path = cfg["out"] / "non-loom-accepted.csv"
+    return {r["net_id"]: r.get("note", "") for r in csv.DictReader(open(path))} if path.exists() else {}
+
+
 def grab_frames(video, dest_dir, net_id, n=9, width=1568):
     """n full-resolution frames from a local video file, evenly spaced, one JPEG each.
 
@@ -678,11 +687,13 @@ def build(student, sub, plan_sub, cfg, due):
         p["loom"] = v | {"host": "not Loom"}
         f["loom_seconds"] = v.get("seconds")
         f["other_video_readable"] = bool(v.get("frames"))
-    elif f["non_loom_video"] and cfg["sprint"] == 1:
+    elif f["non_loom_video"] and (cfg["sprint"] == 1 or net_id in accepted_non_loom(cfg)):
         v = other_video(f["non_loom_video"][0], cfg["out"] / "frames", net_id)
         p["loom"] = v | {"host": "not Loom"}
         f["loom_seconds"] = v.get("seconds")
         f["other_video_readable"] = bool(v.get("frames"))
+        if cfg["sprint"] != 1:
+            f["non_loom_accepted"] = accepted_non_loom(cfg)[net_id]
 
     # Links a grader would otherwise have to take on faith: everything on Canvas that is not the
     # demo or a GitHub page, and the README's "Where to see it".
