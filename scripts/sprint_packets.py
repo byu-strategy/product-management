@@ -216,9 +216,13 @@ def supplied_loom(net_id, cfg, deadline):
         return None, None
     lm = loom(row["url"])
     made = lm and lm.get("created_at") and dt.datetime.fromisoformat(lm["created_at"])
-    ok = bool(made and made <= deadline)
+    # Scott may accept one recorded after the deadline (2026-12-08: the submitted Loom was deleted by
+    # mistake and the replacement was recorded the next day): accept_after_deadline=yes in that row.
+    waived = (row.get("accept_after_deadline") or "").strip().lower() == "yes"
+    ok = bool(made and (made <= deadline or waived))
     record = {"url": row["url"], "note": row.get("note", ""), "recorded": made and made.isoformat(),
-              "deadline": deadline.isoformat(), "accepted": ok}
+              "deadline": deadline.isoformat(), "accepted": ok,
+              "accepted_after_deadline": bool(ok and made > deadline)}
     if not ok:
         print(f"  {net_id}: supplied Loom NOT accepted (recorded {record['recorded']}, deadline {record['deadline']})")
     return (lm if ok else None), record
@@ -657,6 +661,8 @@ def build(student, sub, plan_sub, cfg, due):
     f["canvas_days_late"] = -(-int(p["canvas"]["seconds_late"]) // 86400) if sub.get("late") else 0
 
     p["loom"] = loom(loom_links[0]) if loom_links else None
+    if p["loom"] and not p["loom"].get("created_at") and not p["loom"].get("seconds"):
+        p["loom"] = None  # the submitted Loom is gone (deleted, or never shared): an override may supply one
     if not p["loom"]:
         at = sub.get("submitted_at")
         p["loom"], supplied = supplied_loom(net_id, cfg, max(due, local(at)) if at else due)
