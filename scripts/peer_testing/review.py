@@ -19,7 +19,11 @@ def mmss(s):
 
 
 def main():
+    remaining = "--remaining" in sys.argv  # leave out students already posted to Canvas (posted.csv)
     status = json.loads((OUT / "_status.json").read_text())
+    if remaining and (OUT / "posted.csv").exists():
+        posted = {r["net_id"] for r in csv.DictReader(open(OUT / "posted.csv"))}
+        status = [s for s in status if s["net_id"] not in posted and s["state"] != "auditor"]
     rows = []
     for st in sorted(status, key=lambda r: r["name"]):
         n = st["net_id"]
@@ -27,14 +31,14 @@ def main():
         p = json.loads(pf.read_text()) if pf.exists() else None
         r = json.loads(rf.read_text()) if rf.exists() else None
         rows.append((st, p, r))
-    with open(OUT / "grades.csv", "w", newline="") as f:
+    with open(OUT / ("grades-remaining.csv" if remaining else "grades.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["net_id", "name", "state", "score", "confidence", "late", "hours_late", "approved", "feedback"])
         for st, p, r in rows:
             fa = (p or {}).get("facts", {})
             w.writerow([st["net_id"], st["name"], st["state"], r and r.get("score"), r and r.get("confidence"),
                         fa.get("late", ""), fa.get("hours_late", ""), "", r and r.get("feedback")])
-    (OUT / "grades.csv").chmod(0o600)
+    (OUT / ("grades-remaining.csv" if remaining else "grades.csv")).chmod(0o600)
 
     trs, details = [], []
     for i, (st, p, r) in enumerate(rows):
@@ -91,7 +95,8 @@ def main():
     graded = [r for _, _, r in rows if r]
     from collections import Counter
     dist = Counter(r["score"] for r in graded)
-    head = (f'{len(graded)} graded of {sum(1 for s, _, _ in rows if s["state"] == "submitted")} submitted. '
+    head = (("Still to review (the 60 at 50 are posted, hidden). " if remaining else "") +
+            f'{len(graded)} graded of {sum(1 for s, _, _ in rows if s["state"] == "submitted")} submitted. '
             f'Missing: {", ".join(s["name"] for s, _, _ in rows if s["state"] == "missing") or "none"}. '
             f'Not yet due (extended to Dec 12): {", ".join(s["name"] for s, _, _ in rows if s["state"] == "not yet due") or "none"}. '
             f'Scores: {", ".join(f"{k}: {dist[k]}" for k in sorted(dist, reverse=True))}.')
@@ -131,9 +136,10 @@ const d=(isNaN(vx)||isNaN(vy))?vx.localeCompare(vy):vx-vy;return asc?d:-d}});asc
 document.querySelectorAll('.frames img').forEach(im=>im.onclick=()=>window.open(im.src));
 filt();if(rows.length)show(rows[0].dataset.i);
 </script></body></html>"""
-    (OUT / "review.html").write_text(page)
-    (OUT / "review.html").chmod(0o600)
-    print(OUT / "review.html")
+    out = OUT / ("review-remaining.html" if remaining else "review.html")
+    out.write_text(page)
+    out.chmod(0o600)
+    print(out)
     print(head)
 
 
