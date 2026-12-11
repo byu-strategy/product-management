@@ -4,6 +4,13 @@ This course site is updated during the semester, and every meaningful update is 
 
 New entries appear at the top.
 
+## v2.14.3 (2026-12-10)
+
+The Sprint 6 demo instructions now match everywhere.
+
+- **Sprint 6 demo.** The demo can run up to 4 minutes and shows your product working with real content. The four questions in [Sprint 6](00-assessments.qmd#sprint-6) are a suggested structure, and a shorter demo is fine. The Assessments page, [Storytelling and the Final Demo](15-storytelling-and-the-final-demo.qmd), and the Canvas assignment now say the same thing.
+- **Sprint 6 late work.** Sprint 6 cannot be turned in late for credit, as the Canvas assignment says.
+
 ## v2.14.2 (2026-12-07)
 
 The final exam is 48 questions.
