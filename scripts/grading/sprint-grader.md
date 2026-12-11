@@ -214,7 +214,11 @@ at its maximum has no deduction.
   whenever the frames do not settle the score. Length (published scale, `00-assessments.qmd` "Demo length"): up to 3:30 loses no points (Sprint 6: 4:30).
   Past it: Sprint 2 waived (no length deduction); from Sprint 3, minus 1 for each started 30 seconds
   (3:31 to 4:00 minus 1, 4:01 to 4:30 minus 2, 4:31 to 5:00 minus 3; Sprint 6 shifted by a minute). Sprint 1
-  used about two minutes, at most minus 1. Never mention length as a fault under the line. Sprint 1 did not require Loom specifically, so another video host
+  used about two minutes, at most minus 1. Never mention length as a fault under the line.
+  **Sprint 6 demo format (Scott, 2026-12-10):** Canvas said 60 to 90 seconds, the site said about 3 and about
+  4 minutes with three or four questions. Every format counts: any demo up to 4:30 loses no length points, and no
+  point is lost for which questions a demo answers or skips. Grade the Demo on the product shown working with real
+  content, on Loom. The four Sprint 6 questions are a suggested structure, never a checklist. Sprint 1 did not require Loom specifically, so another video host
   costs nothing in Sprint 1; grade it from whatever frames and transcript the packet has. From
   Sprint 2 on, a demo that is not a Loom scores 0; the script sets that, so do not grade it or
   mention the host.
